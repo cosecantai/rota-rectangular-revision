@@ -29,7 +29,7 @@
 \keywords{Rota's basis conjecture, matroids, rainbow bases, matroid exchange, rectangular arrays}
 
 
-\newcommand{\repo}{https://github.com/cosecantai/rota-rectangular-revision}
+\newcommand{\repo}{https://github.com/cosecantai/rota-rectangular-revision/tree/62e5e3654a513afd4922d55a26c4ed2f619f79eb}
 \newcommand{\cl}{\operatorname{cl}}
 \begin{document}
 \begin{abstract}
@@ -45,25 +45,27 @@ Let $B_1,\ldots,B_m$ be bases of a matroid of rank $r$. If $3r\le m+3$, the $mr$
 \end{theorem}
 
 \begin{theorem}\label{th:many}
-Let $M_1,\ldots,M_m$ be matroids of rank $r$ on a common label set, and suppose each $B_i$ is a basis in every $M_j$. If $4r\le m+3$, the occurrences partition into $m$ rainbow columns with column $j$ a basis of $M_j$.
+Let $M_1,\ldots,M_m$ be matroids of rank $r$ on a common label set, and suppose $B_1,\ldots,B_m$ are bases in every $M_j$. If $4r\le m+3$, the occurrences partition into $m$ rainbow columns with column $j$ a basis of $M_j$.
 \end{theorem}
 
 \begin{corollary}\label{th:core}
 Let $B_1,\ldots,B_n$ be bases of a matroid of rank $n$. If $K\subseteq B_i$ for every $i$ and $3|K|+3\ge 2n$, the rows can be ordered so that every column is a basis.
 \end{corollary}
 
-Our earlier sufficient width for a single matroid was $36r$~\cite{previous}. At rank $100$ the new thresholds are $297$ rows for one matroid and $397$ for separate column matroids. For the generalized Rota problem see Arndt, Moseley, Pruhs and Zlatin~\cite[Section~6.1]{arndt}.
+Our earlier paper~\cite{previous} gave the sufficient width $36r$ for a single matroid and the sufficient common-set size $35n/36$ in the square case. At rank $100$ the new thresholds are $297$ rows for one matroid and $397$ for separate column matroids. For the generalized Rota problem see Arndt, Moseley, Pruhs and Zlatin~\cite[Section~6.1]{arndt}.
 
 The two proofs start with the same search. Transferring an entry to a short column creates a vacancy at its former column. We record the row indices that obstruct further transfers. Counting them gives Theorem~\ref{th:many}. In one matroid we can also compare the spans left at different columns. This gives Theorem~\ref{th:one}.
 
 \section{Moving vacancies}
-Replace every label by its distinct parallel occurrences, and restrict each matroid to this finite ground set $E$. We may assume $m,r>0$, since otherwise the empty assignment suffices. Call a column short if it has fewer than $r$ entries. Choose a partial assignment using as many occurrences as possible and suppose that some occurrence is unused.
+We may assume $m,r>0$, since otherwise the empty assignment suffices. Let $E$ be the finite set of occurrences and let $\pi(i,e)=e$. For each column $j$ use the matroid on $E$ whose rank on $S$ is the rank of $\pi(S)$ in $M_j$. Occurrences of a repeated label are parallel. An independent set of occurrences projects injectively to an independent set of labels, since its cardinality equals the rank of its image. We continue to write $M_j$ for this matroid on $E$.
+
+Call a column short if it has fewer than $r$ entries. Choose a partial assignment using as many occurrences as possible and suppose that some occurrence is unused.
 
 Write this assignment as $P=(P_j)$ with independent columns, at most one occurrence of each row per column, and no occurrence used twice. The initial assignment for this search stays fixed. A search node is an actual assignment $Q$ of the same occurrences with one distinguished short column $j$. Start a root for each initially short column, with assignment $P$. Keep a global set $R$ of edge labels, initially empty.
 
 At a node, consider any occurrence $x$ outside the closure of $Q_j$ in $M_j$ whose row is missing at $j$. If $x$ is unused, putting it in $j$ increases the number assigned. If $x$ is used and has never labelled an edge anywhere in the search, create a child by moving $x$ into $j$. It is still in its original column $k$ because no earlier edge has moved it. Distinguish $k$ in the child. Add $x$ to $R$ and record its destination $f(x)=j$. Each child starts separately from its parent's assignment. The rule permits multiple visits to the same column on a path.
 
-An increase contradicts maximality. Each new edge uses a distinct occurrence, so the search terminates. Put \[
+An increase contradicts maximality. Scan every node for possible moves, adding each new child to the list of nodes to scan. Each new edge uses a distinct occurrence, so the search terminates. Put \[
 W_j=P_j\setminus R,\qquad s_j=|W_j|,\qquad t_i=|\text{row }i\setminus R|.
 \] Every unreached original occurrence remains in place at every node. Unused occurrences contribute to the $t_i$. Thus a partial assignment that omits an occurrence satisfies \[
 \sum_i t_i>\sum_j s_j. \tag{2.1}\label{eq:missing}
@@ -112,7 +114,7 @@ Then \[
 
 \smallskip\noindent\emph{Proof of the comparison.} For any set $A$ define \[
 P(A)=\{p:\rho(A\cup L_{p-1})=\rho(A\cup L_p)\}.
-\] Thus $p$ counts when $A$ together with $L_p$ spans the extra direction of $L_{p-1}$. Membership of $p$ in $P(A)$ is preserved on enlarging the closure of $A$. Each difference in these ranks is zero or one. Telescoping gives \[
+\] Thus $p$ counts when $A$ together with $L_p$ spans the extra direction of $L_{p-1}$. Indeed, choose $x\in L_{p-1}\setminus L_p$. Since the flats differ in rank by one, $L_p\cup\{x\}$ spans $L_{p-1}$. The two displayed ranks thus differ by at most one, and they agree precisely when $x\in\cl(A\cup L_p)$. This condition persists on enlarging the closure of $A$. Telescoping gives \[
 b(A)=|P(A)|=\rho(A\cup F)-s.
 \] If $p\in P(U_i)$ then $U_i\not\subseteq Y_p$ since $Y_p$ contains $L_p$ but misses an element of $L_{p-1}$. Thus there are at most $a$ such rows for each $p$.
 
@@ -134,7 +136,7 @@ For fixed $p$ choose a row with $p\in P(U_i)$ of largest positive weight, if one
 \begin{proof}[Proof of Theorem~\ref{th:one}]
 Use the stopped search of Section~2. The original location of an assigned occurrence is its home. Write $U_i$ for the unreached entries in row $i$ and $W_j$ for the unreached entries with home $j$. These sets are independent, so their ranks equal $t_i$ and $s_j$. A visit to $j$ means a node distinguished by $j$. We check the two conditions above with $a=r-1$.
 
-\textbf{The chain.} For any $j$, start with $E$. If the column was initially short, first descend to the closure of its home entries one rank at a time by extending its independent set to a basis and deleting the extra elements in turn. At each of these preliminary steps take the lower flat of the step as witness. It contains the root closure, even if that closure has codimension greater than one. Then whenever a new label $x$ leaves home column $j$ in the forest, drop to the closure of the remaining unreached home entries. This is a rank drop of one. The visit in the new child at $j$ witnesses this step. Its closure contains every remaining unreached home entry and excludes $x$ by independence just before removal. The final flat is $F_j$. The intersection of the actual visit closures is exactly $F_j$. After the root if needed, it has lost at least one rank at each departure since the departing label belongs to every earlier visit closure there. It still contains $W_j$. The intersection of an empty family is the ground set.
+\textbf{The chain.} For any $j$, start with $E$. If the column was initially short, first descend to the closure of its home entries one rank at a time by extending its independent set to a basis and deleting the extra elements in turn. At each of these preliminary steps take the lower flat of the step as witness. It contains the root closure, even if that closure has codimension greater than one. Then whenever a new occurrence $x$ leaves home column $j$ in the forest, drop to the closure of the remaining unreached home entries. This is a rank drop of one. The visit in the new child at $j$ witnesses this step. Its closure contains every remaining unreached home entry and excludes $x$ by independence just before removal. The final flat is $F_j$. The intersection of the actual visit closures is exactly $F_j$. After the root if needed, it has lost at least one rank at each departure since the departing occurrence belongs to every earlier visit closure there. It still contains $W_j$. The intersection of an empty family is the ground set.
 
 At the visit supplying each witness, every missing row has all of $U_i$ inside the visit closure, and hence inside the witness, by exhaustion of the search. There are at most $r-1$ rows present. This proves condition 1 for $a=r-1$ at any chosen column.
 
@@ -160,7 +162,7 @@ This work grew out of a study of Rota's basis conjecture by cosecant.ai, an AI r
 \begin{thebibliography}{9}
 \bibitem{arndt} S.~Arndt, B.~Moseley, K.~Pruhs and M.~Zlatin.
 \emph{Efficiently coloring the intersection of a general matroid and combinatorial matroids}.
-\href{https://arxiv.org/abs/2508.19473}{arXiv:2508.19473}, 2025.
+\href{https://arxiv.org/abs/2508.19473v3}{arXiv:2508.19473v3}, 2026.
 \bibitem{previous} S.~Mani and P.~Mittal.
 \emph{A linear bound for the rectangular Rota basis problem}.
 \href{https://hexagonmath.org/2612.06446v2}{Hexagon 2612.06446v2}, 2026.

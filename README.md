@@ -22,7 +22,7 @@ Moving an entry into a short column opens a vacancy in its former column. Counti
 
 ## Status
 
-The manuscript, Lean proofs, axiom audit and kernel replay are complete for the statements above. Independent review and author approval remain pending. The repository is private.
+The manuscript, Lean proofs, axiom audit and kernel replay are complete for the statements above. Codex checked the proof exposition and references. Human review, approval and release are pending. The repository is private. The [release checklist](REVIEW.md) records the remaining decisions.
 
 ## Reproduce the checks
 
@@ -55,4 +55,4 @@ done
 
 ## License
 
-The [Apache License 2.0](LICENSE) covers the code. The authors retain the rights to the manuscript and PDF. Redistribution of the draft awaits approval.
+The [Apache License 2.0](LICENSE) covers the code. Copyright, license terms and permission to redistribute the manuscript and PDF await confirmation.
