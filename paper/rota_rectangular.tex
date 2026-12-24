@@ -1,0 +1,170 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{booktabs,array,enumitem,xcolor,microtype,mathtools}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdfauthor={Sidhartha Mani and Pranjal Mittal},pdftitle={Moving vacancies in the rectangular Rota basis problem}}
+\colorlet{ink}{black}
+\colorlet{teal}{black}
+\colorlet{mist}{black!4}
+\setlist{nosep,leftmargin=1.9em,topsep=3pt}
+\providecommand{\tightlist}{}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\emergencystretch=2em
+\allowdisplaybreaks
+\raggedbottom
+\title[Moving vacancies in the rectangular Rota problem]{Moving vacancies in the rectangular Rota basis problem}
+\author{Sidhartha Mani}
+\author{Pranjal Mittal}
+\address{Coresource AI, Inc., San Francisco, CA, USA}
+\email[S. Mani]{sid@coresource.ai}
+\email[P. Mittal]{pranjal@coresource.ai}
+
+\subjclass[2020]{05B35, 05D15}
+\keywords{Rota's basis conjecture, matroids, rainbow bases, matroid exchange, rectangular arrays}
+
+
+\newcommand{\repo}{https://github.com/cosecantai/rota-rectangular-revision}
+\newcommand{\cl}{\operatorname{cl}}
+\begin{document}
+\begin{abstract}
+Given $m$ bases of a rank-$r$ matroid, we partition their occurrences into $m$ bases, each taking at most one entry from each input basis, whenever $m\ge 3r-3$. For $m\ge 4r-3$ the output matroids may differ, provided that every input is a basis in each of them. In the square case, a common set of size at least $(2n-3)/3$ suffices. The proof moves a vacancy between columns and compares rank increments along a chain of flats. All three statements are formalized in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+Rota's basis conjecture asks whether $n$ bases of rank $n$ can be ordered as the rows of a square with a basis in every column. We study a rectangular version in which there are more rows than entries per row. A row is a basis $B_i$ of size $r$. Its elements may also occur in other rows. We distinguish the occurrences $(i,e)$, $e\in B_i$. A column is \emph{rainbow} if no two of its entries have the same row index. To be a basis it must also have distinct labels forming a basis of the indicated matroid.
+
+\begin{theorem}\label{th:one}
+Let $B_1,\ldots,B_m$ be bases of a matroid of rank $r$. If $3r\le m+3$, the $mr$ occurrences partition into $m$ rainbow bases.
+\end{theorem}
+
+\begin{theorem}\label{th:many}
+Let $M_1,\ldots,M_m$ be matroids of rank $r$ on a common label set, and suppose $B_1,\ldots,B_m$ are bases in every $M_j$. If $4r\le m+3$, the occurrences partition into $m$ rainbow columns with column $j$ a basis of $M_j$.
+\end{theorem}
+
+\begin{corollary}\label{th:core}
+Let $B_1,\ldots,B_n$ be bases of a matroid of rank $n$. If $K\subseteq B_i$ for every $i$ and $3|K|+3\ge 2n$, the rows can be ordered so that every column is a basis.
+\end{corollary}
+
+Our earlier paper~\cite{previous} gave the sufficient width $36r$ for a single matroid and the sufficient common-set size $35n/36$ in the square case. At rank $100$ the new thresholds are $297$ rows for one matroid and $397$ for separate column matroids. For the generalized Rota problem see Arndt, Moseley, Pruhs and Zlatin~\cite[Section~6.1]{arndt}.
+
+The two proofs start with the same search. Transferring an entry to a short column creates a vacancy at its former column. We record the row indices that obstruct further transfers. Counting them gives Theorem~\ref{th:many}. In one matroid we can also compare the spans left at different columns. This gives Theorem~\ref{th:one}.
+
+\section{Moving vacancies}
+We may assume $m,r>0$, since otherwise the empty assignment suffices. Let $E$ be the finite set of occurrences and let $\pi(i,e)=e$. For each column $j$ use the matroid on $E$ whose rank on $S$ is the rank of $\pi(S)$ in $M_j$. Occurrences of a repeated label are parallel. An independent set of occurrences projects injectively to an independent set of labels, since its cardinality equals the rank of its image. We continue to write $M_j$ for this matroid on $E$.
+
+Call a column short if it has fewer than $r$ entries. Choose a partial assignment using as many occurrences as possible and suppose that some occurrence is unused.
+
+Write this assignment as $P=(P_j)$ with independent columns, at most one occurrence of each row per column, and no occurrence used twice. The initial assignment for this search stays fixed. A search node is an actual assignment $Q$ of the same occurrences with one distinguished short column $j$. Start a root for each initially short column, with assignment $P$. Keep a global set $R$ of edge labels, initially empty.
+
+At a node, consider any occurrence $x$ outside the closure of $Q_j$ in $M_j$ whose row is missing at $j$. If $x$ is unused, putting it in $j$ increases the number assigned. If $x$ is used and has never labelled an edge anywhere in the search, create a child by moving $x$ into $j$. It is still in its original column $k$ because no earlier edge has moved it. Distinguish $k$ in the child. Add $x$ to $R$ and record its destination $f(x)=j$. Each child starts separately from its parent's assignment. The rule permits multiple visits to the same column on a path.
+
+An increase contradicts maximality. Scan every node for possible moves, adding each new child to the list of nodes to scan. Each new edge uses a distinct occurrence, so the search terminates. Put \[
+W_j=P_j\setminus R,\qquad s_j=|W_j|,\qquad t_i=|\text{row }i\setminus R|.
+\] Every unreached original occurrence remains in place at every node. Unused occurrences contribute to the $t_i$. Thus a partial assignment that omits an occurrence satisfies \[
+\sum_i t_i>\sum_j s_j. \tag{2.1}\label{eq:missing}
+\]
+
+\subsection{Two invariants}
+
+\textbf{Spans.} Intersect the closures of $Q_j$ at nodes distinguished by $j$, taking the whole ground set for an empty intersection. The result is $\operatorname{cl}_{M_j} W_j$.
+
+Initially this holds by the roots, since every full column spans. When a new edge moves $x$ from its original column $k$, that column's previous intersection contains $x$. The new witness has deleted $x$ from an independent set, so its closure excludes $x$. The rank of the intersection drops by at least one. It still contains all remaining unreached originals, an independent set of size exactly one less than the previous rank. This proves the invariant. The Lean lemma \texttt{exposed} uses the equivalent statement for a single element outside the intersection.
+
+\textbf{Obstructions.} Write $D_j$ for the union of the actual contents of column $j$ at nodes distinguished by $j$. Before a first visit this is empty. On the first visit there are at most $r-1$ entries. Each subsequent visit adds at most one new occurrence. To see this, follow the path to the current node. If $j$ was previously distinguished on this path, its contents then were recorded, and only one occurrence entered it before the present visit. If it was never distinguished on this path, its contents just after the new departure are a subset of the originals. The first visit anywhere to an originally full column recorded all originals except one. For an initially short column the root already recorded all originals. Both cases give at most one new occurrence.
+
+There are at most $r-s_j$ visits to column $j$. Each visit is either an initial root for a short column or the removal of a distinct original occurrence of $j$. For $r\ge1$ this gives \[
+|D_j|\le r-1+\max(0,r-s_j-1)\le 2r-2. \tag{2.2}\label{eq:obstruct}
+\] The first visit to a full column excludes the departing occurrence. Counting all its original positions instead would lose one in the final bound.
+
+A row $i$ can occur among the $D_j$ in at most $2r-t_i$ columns. There are at most $r$ original locations, plus at most $r-t_i$ reached occurrences, each with just one recorded destination across the whole search.
+
+\begin{proof}[Proof of Theorem~\ref{th:many}]
+If $t_i>s_j$, then row $i$ occurs in $D_j$. Otherwise every unreached occurrence of this row would be in every closure at $j$, since any one outside would give either an increase or a new edge. Their independence contradicts the rank $s_j$ of the intersection.
+
+By \eqref{eq:missing}, summing over integer levels gives $0\le a<r$ such that \[
+I=\{i:t_i>a\},\qquad J=\{j:s_j\le a\},\qquad |I|+|J|\ge m+1.
+\] Both sets are nonempty. Every pair in $I\times J$ requires an obstruction. In any column of $J$, \eqref{eq:obstruct} gives $|I|\le 2r-2$. In any row of $I$ we have $|J|\le 2r-t_i\le 2r-1$. So $m+1\le4r-3$, contrary to the hypothesis.
+\end{proof}
+
+\section{The shared rank function}
+We now assume that all columns use the same matroid. We first give the comparison used at the end of the search. The proof counts the steps of a chain at which a set supplies the missing rank.
+Write $\rho$ for rank and $\operatorname{cl}$ for closure. Let $U_1,\dots,U_m$ and $W_1,\dots,W_m$ be sets of elements, with $t_i=\rho(U_i)$ and $s_j=\rho(W_j)$. Write $F_j=\operatorname{cl}(W_j)$ and take $F$ to be one of these flats, of rank $s$. Suppose there are flats \[
+E=L_0\supset L_1\supset\cdots\supset L_{r-s}=F,\qquad \rho(L_p)=r-p.
+\] Suppose the following conditions hold for some nonnegative integer $a$.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  At each step $p$, there is a flat $Y_p$ containing $L_p$ and missing some member of $L_{p-1}$, with at most $a$ sets $U_i$ not contained in $Y_p$.
+\item
+  For each $i$ with $t_i>s$ there are at least $a$ indices $j$ with $U_i\subseteq F_j$.
+\end{enumerate}
+
+Then \[
+\sum_i(t_i-s)_+\le\sum_j(s_j-s)_+. \tag{3.1}\label{eq:weight}
+\] Here $x_+=\max(x,0)$. In particular, using an $F$ of minimum rank gives $\sum_i t_i\le\sum_j s_j$.
+
+\smallskip\noindent\emph{Proof of the comparison.} For any set $A$ define \[
+P(A)=\{p:\rho(A\cup L_{p-1})=\rho(A\cup L_p)\}.
+\] Thus $p$ counts when $A$ together with $L_p$ spans the extra direction of $L_{p-1}$. Indeed, choose $x\in L_{p-1}\setminus L_p$. Since the flats differ in rank by one, $L_p\cup\{x\}$ spans $L_{p-1}$. The two displayed ranks thus differ by at most one, and they agree precisely when $x\in\cl(A\cup L_p)$. This condition persists on enlarging the closure of $A$. Telescoping gives \[
+b(A)=|P(A)|=\rho(A\cup F)-s.
+\] If $p\in P(U_i)$ then $U_i\not\subseteq Y_p$ since $Y_p$ contains $L_p$ but misses an element of $L_{p-1}$. Thus there are at most $a$ such rows for each $p$.
+
+Use weight \[
+w(A)=
+ \begin{cases}
+   0 & \rho(A)\le s,\\
+   (\rho(A)-s)/b(A) & \rho(A)>s.
+ \end{cases}
+\] This weight lies in $[0,1]$ and increases weakly on enlarging the closure of $A$. For positive numerator write the denominator as \[
+b(A)=(\rho(A)-s)+\big(\rho(A\cup F)-\rho(A)\big).
+\] The first term increases weakly and the second decreases weakly by submodularity.
+
+For fixed $p$ choose a row with $p\in P(U_i)$ of largest positive weight, if one exists. The $a$ or more column indices supplied by condition 2 all have $p\in P(W_j)$ and weight at least $w(U_i)$. There are at most $a$ contributing rows and none has larger weight. Hence \[
+\sum_{i:p\in P(U_i)} w(U_i)
+     \ \le\ \sum_{j:p\in P(W_j)} w(W_j).
+\] Summing over $p$ proves \eqref{eq:weight}, because $b(A)w(A)=(\rho(A)-s)_+$. This argument uses no modularity of intersections.
+
+\begin{proof}[Proof of Theorem~\ref{th:one}]
+Use the stopped search of Section~2. The original location of an assigned occurrence is its home. Write $U_i$ for the unreached entries in row $i$ and $W_j$ for the unreached entries with home $j$. These sets are independent, so their ranks equal $t_i$ and $s_j$. A visit to $j$ means a node distinguished by $j$. We check the two conditions above with $a=r-1$.
+
+\textbf{The chain.} For any $j$, start with $E$. If the column was initially short, first descend to the closure of its home entries one rank at a time by extending its independent set to a basis and deleting the extra elements in turn. At each of these preliminary steps take the lower flat of the step as witness. It contains the root closure, even if that closure has codimension greater than one. Then whenever a new occurrence $x$ leaves home column $j$ in the forest, drop to the closure of the remaining unreached home entries. This is a rank drop of one. The visit in the new child at $j$ witnesses this step. Its closure contains every remaining unreached home entry and excludes $x$ by independence just before removal. The final flat is $F_j$. The intersection of the actual visit closures is exactly $F_j$. After the root if needed, it has lost at least one rank at each departure since the departing occurrence belongs to every earlier visit closure there. It still contains $W_j$. The intersection of an empty family is the ground set.
+
+At the visit supplying each witness, every missing row has all of $U_i$ inside the visit closure, and hence inside the witness, by exhaustion of the search. There are at most $r-1$ rows present. This proves condition 1 for $a=r-1$ at any chosen column.
+
+\textbf{The row count.} If $\delta_i$ entries in row $i$ are unused, that row has $r-\delta_i$ home columns and at most $r-t_i$ destinations in the whole forest. At any other column $j$ it is missing at all visits. Thus $U_i\subseteq F_j$ for at least \[
+m-2r+t_i+\delta_i
+\] indices $j$. This is at least $r-1$ if $t_i\ge2$, or if $t_i=1$ and $\delta_i=1$. If $t_i=1$ and $\delta_i=0$, the home column of its sole unreached member gives one additional index since this member belongs to $W_j$. It was excluded from the count of non-home columns. This proves condition 2 for all positive $t_i$.
+
+
+Take $F$ of minimum rank. Now \eqref{eq:weight} gives $\sum_i t_i\le\sum_j s_j$, contradicting \eqref{eq:missing}. Every occurrence must therefore be assigned. Since the $m$ columns have capacity $r$ and together contain $mr$ entries, each is a basis.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{th:core}]
+The empty square is immediate. For $n>0$, contract the independent set $K$. Each residual row is a basis of rank $r=n-|K|$, and the hypothesis says $3r\le n+3$. Apply Theorem~\ref{th:one} to obtain $n$ rainbow columns. Place the entries in their original rows. Each row and each column now has exactly $|K|$ empty cells. Regard these cells as edges of a bipartite graph on rows and columns. A regular bipartite graph of positive degree has a perfect matching by Hall's theorem. Removing one matching at a time partitions the edges into $|K|$ perfect matchings. Give each matching a distinct element of $K$. Undoing the contraction gives the required bases.
+\end{proof}
+
+\subsection*{Formal verification}
+The \href{\repo}{Lean 4 development} uses Lean and Mathlib v4.36.0. In the namespace \texttt{RotaRectangular}, Theorems~\ref{th:one} and~\ref{th:many} are \texttt{flagBases} and \texttt{separateBases}, respectively. Corollary~\ref{th:core} is \texttt{flagCommonCore}. The proofs start from Mathlib matroids and finite input bases. The formal search keeps a witness for each needed separation. The proof of the rank comparison sums the weighted increments by induction over the history of a column.
+
+The command \texttt{python3 scripts/verify.py} builds the development, checks the axiom reports in \texttt{Audit.lean} and replays the local modules in the kernel. The reported axioms are propositional extensionality, classical choice and quotient soundness.
+\subsection*{Use of AI tools}
+This work grew out of a study of Rota's basis conjecture by cosecant.ai, an AI research agent. OpenAI Codex developed the follow-up arguments and assisted with mathematical checks, Lean formalization, literature comparisons and manuscript preparation. The authors are affiliated with Coresource AI, Inc., which develops cosecant.ai.
+
+\begin{thebibliography}{9}
+\bibitem{arndt} S.~Arndt, B.~Moseley, K.~Pruhs and M.~Zlatin.
+\emph{Efficiently coloring the intersection of a general matroid and combinatorial matroids}.
+\href{https://arxiv.org/abs/2508.19473v3}{arXiv:2508.19473v3}, 2026.
+\bibitem{previous} S.~Mani and P.~Mittal.
+\emph{A linear bound for the rectangular Rota basis problem}.
+\href{https://hexagonmath.org/2612.06446v2}{Hexagon 2612.06446v2}, 2026.
+\end{thebibliography}
+\end{document}
