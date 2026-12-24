@@ -28,12 +28,12 @@
 \date{Private draft, December 24, 2026}
 \begin{document}
 \begin{abstract}
-Given $m$ bases of rank $r\ge1$, we partition all occurrences into $m$ bases, each using at most one entry from any input, when $m\ge 4r-3$. Each output column can use its own matroid if each input is a basis in every one. For $n$ bases of rank $n$, a common set of size at least $(3n-3)/4$ therefore suffices for the square. Both conclusions are verified in Lean. We also give a proposed improvement to $m\ge\max\{r,3r-3\}$ for a single matroid.
+Given $m$ bases of rank $r\ge1$, we partition all occurrences into $m$ bases, each using at most one entry from any input, when $m\ge 4r-3$. Each output column can use its own matroid if each input is a basis in every one. For $n$ bases of rank $n$, a common set of size at least $(3n-3)/4$ therefore suffices for the square. Both conclusions are verified in Lean. For a single matroid, Lean verifies the improved threshold $m\ge\max\{r,3r-3\}$.
 \end{abstract}
 \maketitle
 \section*{Introduction}
 Rota's basis conjecture asks whether $n$ bases of rank $n$ can be ordered as the rows of a square so that every column is a basis. An entry in two rows contributes two separate occurrences.
-The earlier rectangular bound was $36r$. Moving vacancies replaces continuous selection by an exchange search. In rank 100 the verified sufficient input count drops from 3,600 to 397. See \cite{related} for comparison.
+The earlier rectangular bound was $36r$. Moving vacancies replaces continuous selection by an exchange search. In rank 100 the verified sufficient input count drops from 3,600 to 297 for a single matroid and 397 for separate column matroids. See \cite{related} for comparison.
 We begin a search at every column that still needs an entry. When the next entry belongs to another column, moving it transfers the vacancy. Part A counts the input rows reached by the search. Part B uses a rank comparison available when all columns use the same matroid. Section numbers are local to each part.
 \par\bigskip
 \section*{Part A. The vacancy search}
@@ -189,10 +189,10 @@ The checker tests the argument on binary matroids and on the rank-four Vámos ma
 
 In 37,987 visits, 853 were returns. The search completed 457 full grids including all 180 in the stated range. Of the completed grids, 118 were on the Vámos matroid, 40 in the stated range. There were 23 unsuccessful searches below the bound. When continuing a search for testing after an available augmentation, the checker omits all unused entries which could augment at any visit before checking the rank comparison. Synthetic systems test the rank lemma separately.
 
-The checks caught an imprecise witness in the first draft. If a root is short by more than one, its closure need not contain the intermediate flats of the initial chain. The proof now uses the lower flat of each intermediate step. Neither these finite tests nor the verified result at greater width formally verifies this note.
+The checks caught an imprecise witness in the first draft. If a root is short by more than one, its closure need not contain the intermediate flats of the initial chain. The proof now uses the lower flat of each intermediate step. The Lean proof follows the lost entries in each column and sums the weighted rank changes along this history.
 
 \section*{Verification and scope}
-Lean checks the $4r-3$ threshold, the version with separate matroids and the common-set consequence. The stronger $3r-3$ argument for a common matroid remains informal. \href{https://github.com/cosecantai/rota-rectangular-revision/tree/paper-review}{Private review materials} include the sources and reproduction instructions. Independent review of this draft is pending.
+Lean verifies existence at $3r-3$ for a single matroid and $4r-3$ for separate column matroids. It also verifies the common-set bound $3|K|+3\ge 2n$. The running time remains outside the formal proof. \href{https://github.com/cosecantai/rota-rectangular-revision/tree/paper-review}{Private review materials} include the sources and reproduction instructions. Independent review of this draft is pending.
 \subsection*{Use of AI tools}
 The present work follows a study of Rota's conjecture by the research agent cosecant.ai. OpenAI Codex developed the follow-up arguments and assisted with mathematical checks, Lean formalization, literature comparisons and manuscript preparation. Coresource AI, Inc., with which the authors are affiliated, develops cosecant.ai.
 \begin{thebibliography}{9}

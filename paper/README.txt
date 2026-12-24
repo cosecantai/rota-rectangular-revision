@@ -3,7 +3,7 @@ Ancillary files for the paper
     Moving vacancies in the rectangular Rota basis problem
     Sidhartha Mani and Pranjal Mittal (Coresource AI, Inc.)
 
-Lean checks the $4r-3$ threshold, the version with separate matroids and the common-set consequence. The stronger $3r-3$ argument for a common matroid remains informal.
+Lean verifies existence at $3r-3$ for a single matroid and $4r-3$ for separate column matroids. It also verifies the common-set bound $3|K|+3\ge 2n$. The running time remains outside the formal proof.
 
 FILES
 
@@ -13,6 +13,8 @@ FILES
         Project layout, prerequisites, theorem scope and check record.
     ../scripts/
         Reproducibility scripts.
+    ../RotaRectangular/Flag.lean
+        flagBases and flagCommonCore for the single matroid.
     ../RotaRectangular/VacancyTheorem.lean
         vacancyBases and its supporting development.
     ../Audit.lean, ../lean-toolchain, ../lakefile.toml and ../lake-manifest.json

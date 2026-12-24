@@ -291,3 +291,41 @@ example {α : Type*} {m r : ℕ} (M : Fin m → Matroid α) (π : Fin m → Fin 
 #print axioms RotaRectangular.vacancyRectangular
 #print axioms RotaRectangular.vacancyBases
 #print axioms RotaRectangular.vacancyCommonCore
+
+-- Flag.lean
+example {α : Type*} {m r : ℕ} (M : Matroid α) (B : Fin m → Finset α)
+    (width : 3*r ≤ m + 3) (rank : M.eRank = r)
+    (rows : ∀ i, M.IsBase (B i : Set α)) :
+    ∃ π : Fin m × Fin r → α,
+      (∀ i, Function.Injective (fun k => π (i,k)) ∧
+        Set.range (fun k => π (i,k)) = (B i : Set α)) ∧
+      ∃ Q : Fin m → Finset (Fin m × Fin r),
+        (∀ e : Fin m × Fin r, ∃! j, e ∈ Q j) ∧
+        ∀ j, (Q j).card = r ∧
+          Set.InjOn (Prod.fst : Fin m × Fin r → Fin m) ↑(Q j) ∧
+          Set.InjOn π ↑(Q j) ∧ M.IsBase (π '' (Q j : Set (Fin m × Fin r))) := by
+  obtain ⟨π,enum,Q,h,cols⟩ := RotaRectangular.flagBases M B width rank rows
+  exact ⟨π,enum,Q,fun e => h.2 e (Finset.mem_univ _),cols⟩
+
+example {α : Type*} {n : ℕ} (M : Matroid α) (B : Fin n → Finset α) (K : Finset α)
+    (rank : M.eRank = n) (base : ∀ i, M.IsBase (B i : Set α))
+    (common : ∀ i, K ⊆ B i) (large : 2*n ≤ 3*K.card + 3) :
+    ∃ g : Fin n → Fin n → α,
+      (∀ i, Function.Injective (g i) ∧ Set.range (g i) = (B i : Set α)) ∧
+      ∀ j, Function.Injective (fun i => g i j) ∧ M.IsBase (Set.range fun i => g i j) :=
+  RotaRectangular.flagCommonCore M B K rank base common large
+
+#print axioms RotaRectangular.Vacancy.startHistory
+#print axioms RotaRectangular.Vacancy.nextHistory
+#print axioms RotaRectangular.Vacancy.finishHistory
+#print axioms RotaRectangular.Vacancy.many
+#print axioms RotaRectangular.Vacancy.cost_end
+#print axioms RotaRectangular.Vacancy.wt_nonneg
+#print axioms RotaRectangular.Vacancy.wt_le
+#print axioms RotaRectangular.Vacancy.cost_step
+#print axioms RotaRectangular.Vacancy.pivot_bound
+#print axioms RotaRectangular.Vacancy.compareFlag
+#print axioms RotaRectangular.Vacancy.flagPartition
+#print axioms RotaRectangular.flagRectangular
+#print axioms RotaRectangular.flagBases
+#print axioms RotaRectangular.flagCommonCore

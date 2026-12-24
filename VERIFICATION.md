@@ -2,9 +2,9 @@
 
 24 December 2026 · Private review copy
 
-Lean checks the $4r-3$ threshold, the version with separate matroids and the common-set consequence. The stronger $3r-3$ argument for a common matroid remains informal.
+Lean verifies existence at $3r-3$ for a single matroid and $4r-3$ for separate column matroids. It also verifies the common-set bound $3|K|+3\ge 2n$. The running time remains outside the formal proof.
 
-**180 axiom reports and 23 modules replayed.** The Lean sources match source commit `6f6acd0ccf21c3e45c4ed847b4c9b712abca109e` of the local rota-rectangular development. The review worktree started with no project build products. A local cache supplied the pinned dependencies. The build, axiom allowlist and kernel replay passed using `leanprover/lean4:v4.36.0`.
+**194 axiom reports and 24 modules replayed.** The new Flag module extends the earlier vacancy proof. The full build used cached dependencies and project objects. The build, axiom allowlist and kernel replay passed using `leanprover/lean4:v4.36.0`.
 
 ## Finite checks
 

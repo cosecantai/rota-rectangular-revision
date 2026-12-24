@@ -2,7 +2,7 @@
 
 Reconstruct the rank comparison along a chain of visits in a single matroid. Check the final vacancy count for low ranks.
 
-Lean checks the $4r-3$ threshold, the version with separate matroids and the common-set consequence. The stronger $3r-3$ argument for a common matroid remains informal.
+Lean verifies existence at $3r-3$ for a single matroid and $4r-3$ for separate column matroids. It also verifies the common-set bound $3|K|+3\ge 2n$. The running time remains outside the formal proof.
 
 - [ ] Reconstruct the main estimate and check all quantifiers and boundary cases.
 - [ ] Compare the proof with the cited sources and confirm the stated scope of the diagnostics.
