@@ -329,3 +329,6 @@ example {α : Type*} {n : ℕ} (M : Matroid α) (B : Fin n → Finset α) (K : F
 #print axioms RotaRectangular.flagRectangular
 #print axioms RotaRectangular.flagBases
 #print axioms RotaRectangular.flagCommonCore
+
+#check RotaRectangular.separateBases
+#print axioms RotaRectangular.separateBases

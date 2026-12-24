@@ -9,6 +9,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 LIBRARY = "RotaRectangular"
 REQUIRED = {
+    "RotaRectangular.separateBases",
     "RotaRectangular.Vacancy.flagPartition",
     "RotaRectangular.flagRectangular",
     "RotaRectangular.flagBases",
